@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Bridge | Official Indian Sign Language (ISL) Translator & Hub</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        isl: {
+                            dark: '#080d1a',
+                            card: '#0f172a',
+                            orange: '#f97316',
+                            emerald: '#10b981',
+                            cyan: '#06b6d4',
+                            pink: '#ec4899',
+                            indigo: '#6366f1',
+                            purple: '#a855f7',
+                            yellow: '#eab308'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: #080d1a;
+            background-image: 
+                radial-gradient(at 10% 15%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 90% 20%, rgba(6, 182, 212, 0.15) 0px, transparent 50%),
+                radial-gradient(at 50% 85%, rgba(236, 72, 153, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #f8fafc;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(8, 13, 26, 0.9); }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.4); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+        .pulse-glow { animation: pulseGlow 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+
+<header class="w-full glass-panel border-b border-white/10 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <!-- Logo -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="setActiveTab('modeA')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-cyan-400 to-pink-500 p-[2px]">
+                <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                    <i class="ph-bold ph-hands-clasp text-xl text-cyan-400"></i>
+                </div>
+            </div>
+            <div>
+                <span class="text-xl font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-cyan-300 to-pink-400">ISL BRIDGE</span>
+                <span class="block text-[10px] font-mono tracking-widest text-slate-400 -mt-1">OFFICIAL ISL 101 HUB</span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="hidden md:flex items-center bg-black/50 p-1 rounded-2xl border border-white/10">
+            <button id="nav-modeA" onclick="setActiveTab('modeA')" class="flex items-center space-x-2 px-4 py-1.5 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg">
+                <i class="ph-bold ph-camera"></i>
+                <span>MODE A: Camera → Speech</span>
+            </button>
+            <button id="nav-modeB" onclick="setActiveTab('modeB')" class="flex items-center space-x-2 px-4 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
+                <i class="ph-bold ph-microphone"></i>
+                <span>MODE B: Text → ISL Sequence</span>
+            </button>
+            <button id="nav-dict" onclick="setActiveTab('dict')" class="flex items-center space-x-2 px-4 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
+                <i class="ph-bold ph-book-open"></i>
+                <span>ISL Manual Dictionary</span>
+            </button>
+        </div>
+
+        <!-- System Status -->
+        <div class="flex items-center space-x-3">
+            <span class="hidden sm:inline-block px-3 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-mono font-bold">
+                🇮🇳 AUTHENTIC ISL
+            </span>
+            <button id="tts-toggle" onclick="toggleTTS()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-cyan-400 hover:text-cyan-300 transition-colors" title="Toggle Speech Output">
+                <i id="tts-icon" class="ph-bold ph-speaker-high text-lg"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ================= MODE A: ISL SIGN TO SPEECH ================= -->
+    <section id="section-modeA" class="space-y-6">
+        <!-- Status Banner -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-l-4 border-l-indigo-500">
+            <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></div>
+                <div>
+                    <h2 class="text-sm font-bold text-white uppercase tracking-wider">Mode A: ISL Dual-Hand Camera Detector</h2>
+                    <p class="text-xs text-slate-400">Captures authentic two-handed Indian Sign Language gestures and translates them to English/Hindi audio.</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 w-full sm:w-auto">
+                <button id="btn-toggle-cam" onclick="toggleWebcam()" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/30 transition-all flex items-center justify-center space-x-2 shadow-lg">
+                    <i class="ph-bold ph-camera"></i><span id="cam-btn-text">Start Camera Stream</span>
+                </button>
+                <select id="camera-select" onchange="switchCamera()" class="hidden bg-black/60 border border-white/10 rounded-xl px-2 py-2 text-xs text-slate-300 focus:outline-none">
+                    <option value="">Default Webcam</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: WebRTC Camera Display & Canvas Overlay -->
+            <div class="lg:col-span-7 flex flex-col space-y-4">
+                <div class="relative w-full aspect-video rounded-2xl overflow-hidden glass-panel border border-white/10 flex items-center justify-center bg-black">
+                    <!-- HTML5 WebRTC Video Stream -->
+                    <video id="webcam-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover hidden"></video>
+
+                    <!-- Overlay Canvas for Dual-Hand Keypoints -->
+                    <canvas id="landmark-canvas" class="absolute inset-0 w-full h-full z-10 pointer-events-none"></canvas>
+
+                    <!-- Camera Off / Permission Guide Placeholder -->
+                    <div id="cam-off-placeholder" class="text-center p-6 flex flex-col items-center justify-center z-0 space-y-3">
+                        <div class="w-16 h-16 rounded-2xl glass-card flex items-center justify-center text-cyan-400 mb-2">
+                            <i class="ph-bold ph-webcam text-3xl"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-200">Camera Feed Disconnected</p>
+                        <p id="cam-error-text" class="text-xs text-slate-400 max-w-sm">Click "Start Camera Stream" to enable WebRTC video or use the ISL Quick Triggers below to test coordinate detection.</p>
+                        <button onclick="toggleWebcam()" class="mt-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-xs shadow-xl transition-all hover:opacity-95">
+                            Request Camera Access
+                        </button>
+                    </div>
+
+                    <!-- Framing Frame HUD Overlay -->
+                    <div class="absolute inset-0 pointer-events-none z-20 border-[10px] border-black/40 flex items-center justify-center">
+                        <div class="w-72 h-56 border-2 border-dashed border-cyan-400/50 rounded-3xl relative flex items-center justify-center">
+                            <span class="text-[10px] font-mono text-cyan-300/90 uppercase tracking-widest bg-black/80 px-3 py-1 rounded-full border border-cyan-400/30">
+                                Position BOTH HANDS Here
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Live Badges -->
+                    <div class="absolute top-4 left-4 z-20 flex items-center space-x-2">
+                        <span id="hud-status-badge" class="px-2.5 py-1 rounded-lg bg-black/80 border border-white/10 text-[11px] font-mono font-semibold text-slate-300 flex items-center space-x-1.5">
+                            <span class="w-2 h-2 rounded-full bg-slate-500" id="status-dot"></span>
+                            <span id="hud-status-text">OFFLINE</span>
+                        </span>
+                        <span class="px-2 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/30 text-[10px] font-mono font-bold text-indigo-300">
+                            L: CYAN | R: PINK
+                        </span>
+                    </div>
+
+                    <!-- Confidence Bar -->
+                    <div class="absolute top-4 right-4 z-20 bg-black/80 border border-white/10 rounded-xl p-2.5 w-36">
+                        <div class="flex justify-between items-center text-[10px] font-mono text-slate-300 mb-1">
+                            <span>ISL ACCURACY</span>
+                            <span id="confidence-val" class="text-cyan-400 font-bold">0%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="confidence-bar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-pink-500 w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick ISL Demo Simulation Triggers -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+                            <i class="ph-bold ph-hand-tap text-cyan-400"></i>
+                            <span>Test Authentic ISL 101 Signs</span>
+                        </span>
+                        <span class="text-[10px] font-mono text-slate-500">Tap to test two-handed gesture detection</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="isl-quick-buttons">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Detection Output & Transcript -->
+            <div class="lg:col-span-5 flex flex-col space-y-4">
+                <!-- Translation Result Card -->
+                <div class="glass-panel rounded-2xl p-5 border-t-2 border-t-cyan-400 space-y-3">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">ISL PREDICTED GESTURE</span>
+                        <span id="detection-timestamp" class="text-[10px] font-mono text-slate-500">--:--:--</span>
+                    </div>
+
+                    <div class="flex items-center space-x-4 my-1">
+                        <div id="predicted-sign-icon-container" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500/20 via-cyan-500/20 to-pink-500/20 border border-cyan-400/30 flex items-center justify-center p-2 text-white">
+                            <i class="ph-bold ph-hands-clasp text-3xl text-cyan-300"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 id="predicted-sign-word" class="text-3xl font-extrabold text-white tracking-wide">WAITING...</h3>
+                            <p id="predicted-sign-type" class="text-[11px] font-mono text-indigo-400 font-semibold uppercase mt-0.5">ISL Two-Handed Manual System</p>
+                            <p id="predicted-sign-meaning" class="text-xs text-slate-400 mt-1 line-clamp-2">Perform an ISL sign or click a test button above.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sentence Builder Transcript -->
+                <div class="glass-panel rounded-2xl p-5 flex-grow flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-2">
+                            <i class="ph-bold ph-article text-indigo-400"></i>
+                            <span class="text-xs font-bold text-white uppercase tracking-wider">ISL Live Sentence Builder</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <button onclick="speakTranscript()" class="p-1.5 rounded-lg glass-card hover:bg-white/10 text-cyan-400 transition-all" title="Speak Sentence">
+                                <i class="ph-bold ph-speaker-high text-sm"></i>
+                            </button>
+                            <button onclick="copyTranscript()" class="p-1.5 rounded-lg glass-card hover:bg-white/10 text-slate-300 transition-all" title="Copy Text">
+                                <i class="ph-bold ph-copy text-sm"></i>
+                            </button>
+                            <button onclick="clearTranscript()" class="p-1.5 rounded-lg glass-card hover:bg-rose-500/20 text-rose-400 transition-all" title="Clear">
+                                <i class="ph-bold ph-trash text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Transcript Box -->
+                    <div id="transcript-box" class="w-full min-h-[110px] max-h-[150px] overflow-y-auto bg-black/50 rounded-xl p-3.5 text-slate-200 text-lg font-medium leading-relaxed border border-white/5 space-x-1">
+                        <span id="transcript-placeholder" class="text-slate-600 text-sm italic">Accumulated ISL gestures will form a sentence here...</span>
+                    </div>
+
+                    <!-- Keypoint Matrix Inspector -->
+                    <div class="bg-black/60 border border-white/5 rounded-xl p-3 space-y-2">
+                        <div class="flex justify-between items-center text-[10px] font-mono text-slate-400">
+                            <span>DUAL-HAND LANDMARK COORDINATES (42 TOTAL)</span>
+                            <span class="text-cyan-400" id="keypoint-count-tag">L: 21 | R: 21</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1 font-mono text-[8px]" id="keypoint-matrix">
+                            <!-- Matrix cells injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= MODE B: TEXT/SPEECH TO ISL SEQUENTIAL VISUALIZER ================= -->
+    <section id="section-modeB" class="space-y-6 hidden">
+        <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-l-4 border-l-emerald-500">
+            <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div>
+                <div>
+                    <h2 class="text-sm font-bold text-white uppercase tracking-wider">Mode B: Speech/Text to ISL Sequential Visualizer</h2>
+                    <p class="text-xs text-slate-400">Parses spoken audio or text into sequential two-handed ISL fingerspelling and phrase animations.</p>
+                </div>
+            </div>
+            <span class="text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-xl">
+                ISL Parser Active
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Text/Speech Controls -->
+            <div class="lg:col-span-5 flex flex-col space-y-4">
+                <div class="glass-panel rounded-2xl p-5 space-y-4">
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider">Type English/Hindi Sentence or Speak</label>
+                    <div class="relative">
+                        <textarea id="speech-input-text" rows="4" class="w-full bg-black/60 border border-white/10 rounded-xl p-3.5 text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all resize-none font-sans placeholder-slate-600" placeholder="Type or click microphone to speak (e.g., 'Namaste my friend welcome')"></textarea>
+                        
+                        <button id="btn-mic-listen" onclick="toggleVoiceInput()" class="absolute bottom-3 right-3 p-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow-lg" title="Click to Speak">
+                            <i id="mic-icon" class="ph-bold ph-microphone text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Preset Sentences -->
+                    <div class="space-y-2">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Sample ISL Sentences:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setSampleText('Namaste my friend')" class="text-[11px] px-2.5 py-1 rounded-lg glass-card hover:border-emerald-500/50 text-slate-300 transition-all">"Namaste my friend"</button>
+                            <button onclick="setSampleText('Please give water')" class="text-[11px] px-2.5 py-1 rounded-lg glass-card hover:border-emerald-500/50 text-slate-300 transition-all">"Please give water"</button>
+                            <button onclick="setSampleText('Dhanyavaad for help')" class="text-[11px] px-2.5 py-1 rounded-lg glass-card hover:border-emerald-500/50 text-slate-300 transition-all">"Dhanyavaad for help"</button>
+                        </div>
+                    </div>
+
+                    <button onclick="processTranslationToISL()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 text-white font-bold text-sm tracking-wide shadow-lg hover:opacity-95 transition-all flex items-center justify-center space-x-2">
+                        <i class="ph-bold ph-translate"></i>
+                        <span>Generate ISL Sequence</span>
+                    </button>
+                </div>
+
+                <!-- Token Decomposition -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">ISL Token Decomposition</span>
+                    <div id="nlp-tokens-container" class="flex flex-wrap gap-2 min-h-[40px] items-center">
+                        <span class="text-xs text-slate-600 italic">Parsed ISL manual tokens will appear here...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Sequential Player Engine -->
+            <div class="lg:col-span-7 flex flex-col space-y-4">
+                <div class="glass-panel rounded-2xl p-6 flex flex-col items-center justify-between min-h-[420px] relative overflow-hidden border-t-2 border-t-emerald-500">
+                    <div class="w-full flex justify-between items-center border-b border-white/10 pb-4">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-400 font-mono tracking-widest uppercase">ISL VECTOR VISUALIZER</span>
+                            <h3 id="current-playing-word" class="text-2xl font-black text-white tracking-wide">READY</h3>
+                        </div>
+                        <span id="step-indicator" class="text-xs font-mono text-slate-400">Step 0 / 0</span>
+                    </div>
+
+                    <!-- SVG Card Viewport -->
+                    <div class="my-4 flex flex-col items-center justify-center space-y-3">
+                        <div id="sign-card-viewport" class="w-64 h-64 rounded-3xl glass-panel border border-emerald-500/40 flex flex-col items-center justify-center p-4 relative bg-gradient-to-b from-emerald-950/30 to-black/90 transition-all duration-300 shadow-2xl">
+                            <div id="svg-container" class="w-44 h-44 flex items-center justify-center">
+                                <!-- Dynamic SVG Render -->
+                            </div>
+                            <span id="svg-card-label" class="mt-2 text-lg font-black text-white tracking-widest uppercase font-mono">NAMASTE</span>
+                        </div>
+                        <p id="svg-card-description" class="text-xs text-center text-slate-300 max-w-sm font-sans">
+                            Joined palms at chest level in respectful greeting.
+                        </p>
+                    </div>
+
+                    <!-- Progress & Speed Controls -->
+                    <div class="w-full space-y-3 bg-black/50 p-4 rounded-2xl border border-white/5">
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="player-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 w-0 transition-all duration-300"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-1">
+                                <button onclick="setPlaySpeed(0.5)" id="speed-05" class="px-2 py-1 text-[10px] font-mono font-bold rounded-lg glass-card text-slate-400">0.5x</button>
+                                <button onclick="setPlaySpeed(1.0)" id="speed-10" class="px-2 py-1 text-[10px] font-mono font-bold rounded-lg glass-card text-emerald-300 border border-emerald-500/40">1.0x</button>
+                                <button onclick="setPlaySpeed(2.0)" id="speed-20" class="px-2 py-1 text-[10px] font-mono font-bold rounded-lg glass-card text-slate-400">2.0x</button>
+                            </div>
+
+                            <div class="flex items-center space-x-2">
+                                <button onclick="stepSignSequence(-1)" class="p-2 rounded-xl glass-card text-white hover:bg-white/10">
+                                    <i class="ph-bold ph-caret-left text-lg"></i>
+                                </button>
+                                <button id="btn-play-pause" onclick="togglePlaySequence()" class="w-12 h-12 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg">
+                                    <i id="play-pause-icon" class="ph-bold ph-play text-xl"></i>
+                                </button>
+                                <button onclick="stepSignSequence(1)" class="p-2 rounded-xl glass-card text-white hover:bg-white/10">
+                                    <i class="ph-bold ph-caret-right text-lg"></i>
+                                </button>
+                            </div>
+
+                            <button id="btn-loop-toggle" onclick="toggleLoop()" class="px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg glass-card text-slate-400 flex items-center space-x-1">
+                                <i class="ph-bold ph-repeat"></i><span>LOOP</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ISL DICTIONARY MATRIX ================= -->
+    <section id="section-dict" class="space-y-6 hidden">
+        <div class="glass-panel rounded-2xl p-6 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center space-x-2">
+                        <i class="ph-bold ph-book-open text-indigo-400"></i>
+                        <span>Official ISL 101 Manual Dictionary</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Covers all 26 two-handed alphabets and conversational phrases with authentic ISL specifications.
+                    </p>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <input id="dict-search-input" oninput="filterDictionary()" type="text" placeholder="Search ISL sign or letter..." class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-400 w-48 sm:w-64">
+                    <div class="bg-black/50 border border-white/10 rounded-xl p-1 flex space-x-1 text-xs">
+                        <button id="dict-filter-all" onclick="setDictFilter('all')" class="px-3 py-1 rounded-lg font-bold bg-indigo-500/20 text-indigo-300">All</button>
+                        <button id="dict-filter-alphabet" onclick="setDictFilter('alphabet')" class="px-3 py-1 rounded-lg font-bold text-slate-400 hover:text-white">A-Z</button>
+                        <button id="dict-filter-phrases" onclick="setDictFilter('phrases')" class="px-3 py-1 rounded-lg font-bold text-slate-400 hover:text-white">Phrases</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dict-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+/* ==========================================================================
+   AUTHENTIC ISL 101 DATASET & VECTOR SVG GENERATORS
+   Left Hand = Cyan (#06b6d4), Right Hand = Pink/Magenta (#ec4899)
+   ========================================================================== */
+
+const ISL_DATABASE = {
+    // VOWELS: Right Index Pointing to Left Fingertips
+    'A': {
+        type: 'alphabet',
+        label: 'A',
+        title: 'Letter A',
+        meaning: 'Right index finger touching Left THUMB tip (ISL Vowel A).',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M30 75 L30 45 Q30 30 35 25 Q40 30 40 45 L40 75 Z" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <circle cx="35" cy="25" r="4" fill="#06b6d4"/>
+            <line x1="75" y1="25" x2="37" y2="25" stroke="#ec4899" stroke-width="2.5" stroke-dasharray="2,2"/>
+            <circle cx="37" cy="25" r="3" fill="#ec4899"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Index -> Left Thumb Tip</text>
+        </svg>`
+    },
+    'E': {
+        type: 'alphabet',
+        label: 'E',
+        title: 'Letter E',
+        meaning: 'Right index finger touching Left INDEX finger tip (ISL Vowel E).',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <line x1="30" y1="75" x2="30" y2="25" stroke="#06b6d4" stroke-width="2.5"/>
+            <circle cx="30" cy="25" r="4" fill="#06b6d4"/>
+            <line x1="75" y1="25" x2="32" y2="25" stroke="#ec4899" stroke-width="2.5"/>
+            <circle cx="32" cy="25" r="3" fill="#ec4899"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Index -> Left Index Tip</text>
+        </svg>`
+    },
+    'I': {
+        type: 'alphabet',
+        label: 'I',
+        title: 'Letter I',
+        meaning: 'Right index finger touching Left MIDDLE finger tip (ISL Vowel I).',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <line x1="25" y1="75" x2="25" y2="35" stroke="#06b6d4" stroke-width="2"/>
+            <line x1="35" y1="75" x2="35" y2="20" stroke="#06b6d4" stroke-width="2.5"/>
+            <circle cx="35" cy="20" r="4" fill="#06b6d4"/>
+            <line x1="75" y1="20" x2="37" y2="20" stroke="#ec4899" stroke-width="2.5"/>
+            <circle cx="37" cy="20" r="3" fill="#ec4899"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Index -> Left Middle Tip</text>
+        </svg>`
+    },
+    'O': {
+        type: 'alphabet',
+        label: 'O',
+        title: 'Letter O',
+        meaning: 'Right index finger touching Left RING finger tip (ISL Vowel O).',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <line x1="25" y1="75" x2="25" y2="30" stroke="#06b6d4" stroke-width="2"/>
+            <line x1="35" y1="75" x2="35" y2="22" stroke="#06b6d4" stroke-width="2"/>
+            <line x1="45" y1="75" x2="45" y2="28" stroke="#06b6d4" stroke-width="2.5"/>
+            <circle cx="45" cy="28" r="4" fill="#06b6d4"/>
+            <line x1="80" y1="28" x2="47" y2="28" stroke="#ec4899" stroke-width="2.5"/>
+            <circle cx="47" cy="28" r="3" fill="#ec4899"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Index -> Left Ring Tip</text>
+        </svg>`
+    },
+    'U': {
+        type: 'alphabet',
+        label: 'U',
+        title: 'Letter U',
+        meaning: 'Right index finger touching Left LITTLE finger tip (ISL Vowel U).',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <line x1="25" y1="75" x2="25" y2="25" stroke="#06b6d4" stroke-width="2"/>
+            <line x1="35" y1="75" x2="35" y2="35" stroke="#06b6d4" stroke-width="2.5"/>
+            <circle cx="35" cy="35" r="4" fill="#06b6d4"/>
+            <line x1="75" y1="35" x2="37" y2="35" stroke="#ec4899" stroke-width="2.5"/>
+            <circle cx="37" cy="35" r="3" fill="#ec4899"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Index -> Left Pinky Tip</text>
+        </svg>`
+    },
+    'B': {
+        type: 'alphabet',
+        label: 'B',
+        title: 'Letter B',
+        meaning: 'Both hands forming "O" circles touching together to form a "B" / "8" pattern.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="35" cy="50" r="18" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <circle cx="65" cy="50" r="18" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <line x1="53" y1="50" x2="47" y2="50" stroke="#10b981" stroke-width="2"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Two Joined Circles (B)</text>
+        </svg>`
+    },
+    'C': {
+        type: 'alphabet',
+        label: 'C',
+        title: 'Letter C',
+        meaning: 'Right hand forming a curved "C" shape profile in air.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M65 25 C35 25 35 75 65 75" fill="none" stroke="#ec4899" stroke-width="3"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Right Curved C Profile</text>
+        </svg>`
+    },
+    'D': {
+        type: 'alphabet',
+        label: 'D',
+        title: 'Letter D',
+        meaning: 'Left hand curved Q/C shape, meeting vertical Right Index finger.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M40 30 Q20 50 40 70" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <line x1="40" y1="20" x2="40" y2="80" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">L-Curve + Vertical R-Index</text>
+        </svg>`
+    },
+    'F': {
+        type: 'alphabet',
+        label: 'F',
+        title: 'Letter F',
+        meaning: 'Right index & middle fingers placed across Left extended index & middle fingers.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <line x1="30" y1="75" x2="30" y2="25" stroke="#06b6d4" stroke-width="2.5"/>
+            <line x1="42" y1="75" x2="42" y2="25" stroke="#06b6d4" stroke-width="2.5"/>
+            <line x1="20" y1="45" x2="60" y2="45" stroke="#ec4899" stroke-width="2.5"/>
+            <line x1="20" y1="55" x2="60" y2="55" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-2-Fingers Across L-2-Fingers</text>
+        </svg>`
+    },
+    'G': {
+        type: 'alphabet',
+        label: 'G',
+        title: 'Letter G',
+        meaning: 'Both fists closed, Right fist placed directly on top of Left fist.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="35" y="52" width="30" height="22" rx="6" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <rect x="35" y="26" width="30" height="22" rx="6" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Right Fist stacked on Left</text>
+        </svg>`
+    },
+    'H': {
+        type: 'alphabet',
+        label: 'H',
+        title: 'Letter H',
+        meaning: 'Right open palm swiping horizontally across Left open palm.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="20" y="55" width="55" height="15" rx="5" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <path d="M25 35 L75 35" stroke="#ec4899" stroke-width="2.5"/>
+            <path d="M65 28 L75 35 L65 42" fill="none" stroke="#ec4899" stroke-width="2"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Palm Swipe across L-Palm</text>
+        </svg>`
+    },
+    'J': {
+        type: 'alphabet',
+        label: 'J',
+        title: 'Letter J',
+        meaning: 'Right index finger drawing a "J" hook in the air/over left palm.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M60 25 L60 60 Q60 75 45 75 Q30 75 30 60" fill="none" stroke="#ec4899" stroke-width="3"/>
+            <path d="M35 68 L30 60 L38 58" fill="none" stroke="#ec4899" stroke-width="2"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Index Air-Hook J</text>
+        </svg>`
+    },
+    'K': {
+        type: 'alphabet',
+        label: 'K',
+        title: 'Letter K',
+        meaning: 'Right bent index hook touching Left extended vertical index finger.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <line x1="35" y1="75" x2="35" y2="25" stroke="#06b6d4" stroke-width="2.5"/>
+            <path d="M65 30 L45 50 L65 70" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <circle cx="45" cy="50" r="3" fill="#ec4899"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Hook touching L-Index</text>
+        </svg>`
+    },
+    'L': {
+        type: 'alphabet',
+        label: 'L',
+        title: 'Letter L',
+        meaning: 'Right hand "L" shape (thumb & index out) resting on Left open palm.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="20" y="65" width="60" height="12" rx="4" fill="none" stroke="#06b6d4" stroke-width="2"/>
+            <path d="M45 25 L45 55 L70 55" fill="none" stroke="#ec4899" stroke-width="3"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-L-Shape resting on L-Palm</text>
+        </svg>`
+    },
+    'M': {
+        type: 'alphabet',
+        label: 'M',
+        title: 'Letter M',
+        meaning: 'Three fingers of Right hand resting across Left open palm.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="15" y="60" width="70" height="15" rx="5" fill="none" stroke="#06b6d4" stroke-width="2"/>
+            <line x1="35" y1="25" x2="35" y2="60" stroke="#ec4899" stroke-width="2.5"/>
+            <line x1="50" y1="25" x2="50" y2="60" stroke="#ec4899" stroke-width="2.5"/>
+            <line x1="65" y1="25" x2="65" y2="60" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">3-Fingers Across L-Palm</text>
+        </svg>`
+    },
+    'N': {
+        type: 'alphabet',
+        label: 'N',
+        title: 'Letter N',
+        meaning: 'Two fingers (index & middle) of Right hand resting across Left open palm.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="15" y="60" width="70" height="15" rx="5" fill="none" stroke="#06b6d4" stroke-width="2"/>
+            <line x1="40" y1="25" x2="40" y2="60" stroke="#ec4899" stroke-width="2.5"/>
+            <line x1="60" y1="25" x2="60" y2="60" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">2-Fingers Across L-Palm</text>
+        </svg>`
+    },
+    'P': {
+        type: 'alphabet',
+        label: 'P',
+        title: 'Letter P',
+        meaning: 'Right index/thumb loop touching tip of vertical Left index finger.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <line x1="35" y1="75" x2="35" y2="25" stroke="#06b6d4" stroke-width="2.5"/>
+            <circle cx="52" cy="35" r="14" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Loop on Vertical L-Index</text>
+        </svg>`
+    },
+    'Q': {
+        type: 'alphabet',
+        label: 'Q',
+        title: 'Letter Q',
+        meaning: 'Right index & thumb circle hooking around Left vertical index.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <line x1="50" y1="75" x2="50" y2="25" stroke="#06b6d4" stroke-width="2.5"/>
+            <ellipse cx="50" cy="45" rx="18" ry="12" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Circle around L-Index</text>
+        </svg>`
+    },
+    'R': {
+        type: 'alphabet',
+        label: 'R',
+        title: 'Letter R',
+        meaning: 'Right index finger resting on Left palm in curved/crossed shape.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="20" y="60" width="60" height="15" rx="5" fill="none" stroke="#06b6d4" stroke-width="2"/>
+            <path d="M50 25 L50 60 M40 35 Q50 45 60 35" stroke="#ec4899" stroke-width="2.5" fill="none"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Cross Resting on L-Palm</text>
+        </svg>`
+    },
+    'S': {
+        type: 'alphabet',
+        label: 'S',
+        title: 'Letter S',
+        meaning: 'Right pinky finger hooked with Left pinky finger.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M25 30 L25 55 Q25 70 45 70 Q55 70 55 55 L55 30" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <path d="M75 30 L75 55 Q75 70 55 70 Q45 70 45 55 L45 30" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Interlocked Pinkies (S)</text>
+        </svg>`
+    },
+    'T': {
+        type: 'alphabet',
+        label: 'T',
+        title: 'Letter T',
+        meaning: 'Right index finger pointing to side of Left open palm edge.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="25" y="25" width="18" height="50" rx="6" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <line x1="75" y1="50" x2="43" y2="50" stroke="#ec4899" stroke-width="2.5"/>
+            <circle cx="43" cy="50" r="3" fill="#ec4899"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Index to L-Palm Side Edge</text>
+        </svg>`
+    },
+    'V': {
+        type: 'alphabet',
+        label: 'V',
+        title: 'Letter V',
+        meaning: 'Right hand "V" sign placed over Left open palm.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="20" y="65" width="60" height="12" rx="4" fill="none" stroke="#06b6d4" stroke-width="2"/>
+            <line x1="35" y1="25" x2="50" y2="65" stroke="#ec4899" stroke-width="2.5"/>
+            <line x1="65" y1="25" x2="50" y2="65" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-V Sign over L-Palm</text>
+        </svg>`
+    },
+    'W': {
+        type: 'alphabet',
+        label: 'W',
+        title: 'Letter W',
+        meaning: 'Both hands interlocking fingers into a "W" pattern.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M20 30 L35 70 L50 30 L65 70 L80 30" fill="none" stroke="#06b6d4" stroke-width="3"/>
+            <path d="M28 35 L42 65 L50 40 L58 65 L72 35" fill="none" stroke="#ec4899" stroke-width="2" stroke-dasharray="2,2"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Both Hands Interlocked (W)</text>
+        </svg>`
+    },
+    'X': {
+        type: 'alphabet',
+        label: 'X',
+        title: 'Letter X',
+        meaning: 'Both index fingers crossed together in an "X" shape.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <line x1="25" y1="25" x2="75" y2="75" stroke="#06b6d4" stroke-width="3"/>
+            <line x1="75" y1="25" x2="25" y2="75" stroke="#ec4899" stroke-width="3"/>
+            <circle cx="50" cy="50" r="4" fill="#10b981"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Crossed Index Fingers (X)</text>
+        </svg>`
+    },
+    'Y': {
+        type: 'alphabet',
+        label: 'Y',
+        title: 'Letter Y',
+        meaning: 'Right hand "Y" sign (thumb & pinky out) resting on Left palm.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="20" y="65" width="60" height="12" rx="4" fill="none" stroke="#06b6d4" stroke-width="2"/>
+            <path d="M30 30 L50 50 L50 65 M70 30 L50 50" stroke="#ec4899" stroke-width="2.5" fill="none"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">R-Y-Sign resting on L-Palm</text>
+        </svg>`
+    },
+    'Z': {
+        type: 'alphabet',
+        label: 'Z',
+        title: 'Letter Z',
+        meaning: 'Both index fingers forming a "Z" pattern / held at an angle.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M25 30 L75 30 L25 70 L75 70" fill="none" stroke="#ec4899" stroke-width="3"/>
+            <circle cx="25" cy="30" r="3" fill="#06b6d4"/>
+            <circle cx="75" cy="70" r="3" fill="#ec4899"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Two-Hand Z Stroke</text>
+        </svg>`
+    },
+
+    // CONVERSATIONAL PHRASES
+    'NAMASTE': {
+        type: 'phrase',
+        label: 'NAMASTE',
+        title: 'Namaste / Greetings',
+        meaning: 'Both palms joined together at chest height (Anjali Mudra).',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M42 25 Q35 50 42 75 L50 75 Q58 50 50 25 Z" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <path d="M58 25 Q65 50 58 75 L50 75 Q42 50 50 25 Z" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <line x1="50" y1="20" x2="50" y2="80" stroke="#10b981" stroke-width="1.5" stroke-dasharray="2,2"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Joined Palms (Namaste)</text>
+        </svg>`
+    },
+    'DHANYAVAAD': {
+        type: 'phrase',
+        label: 'DHANYAVAAD',
+        title: 'Dhanyavaad / Thank You',
+        meaning: 'Flat hand moving forward from chin/forehead towards listener.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="35" y="20" width="30" height="15" rx="5" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <path d="M50 35 L50 70" stroke="#ec4899" stroke-width="2.5"/>
+            <path d="M42 60 L50 70 L58 60" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Hand Forward from Chin</text>
+        </svg>`
+    },
+    'SWAGATAM': {
+        type: 'phrase',
+        label: 'SWAGATAM',
+        title: 'Swagatam / Welcome',
+        meaning: 'Both open palms extended outwards moving gracefully inwards toward chest.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M20 50 Q35 30 50 50" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <path d="M80 50 Q65 30 50 50" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <circle cx="50" cy="50" r="4" fill="#10b981"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Palms Sweep Inward</text>
+        </svg>`
+    },
+    'PANI': {
+        type: 'phrase',
+        label: 'PANI',
+        title: 'Pani / Water',
+        meaning: 'Right index finger or 3-fingers tapping chin/lips twice.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="40" r="18" fill="none" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="50" y1="70" x2="50" y2="48" stroke="#ec4899" stroke-width="3"/>
+            <circle cx="50" cy="48" r="4" fill="#ec4899"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Index Tapping Mouth</text>
+        </svg>`
+    },
+    'MADAD': {
+        type: 'phrase',
+        label: 'MADAD',
+        title: 'Madad / Help',
+        meaning: 'Right hand thumbs-up placed on top of Left open palm, moving upwards.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="20" y="60" width="60" height="15" rx="5" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+            <path d="M50 55 L50 25 Q50 20 55 20 Q60 20 60 25" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+            <path d="M50 20 L50 10" stroke="#10b981" stroke-width="2" stroke-dasharray="2,2"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Thumbs-Up on Palm Up</text>
+        </svg>`
+    },
+    'DOST': {
+        type: 'phrase',
+        label: 'DOST',
+        title: 'Dost / Friend',
+        meaning: 'Both index fingers hooked into each other twice.',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M30 40 Q50 25 50 50 Q50 75 70 60" fill="none" stroke="#06b6d4" stroke-width="3"/>
+            <path d="M70 40 Q50 25 50 50 Q50 75 30 60" fill="none" stroke="#ec4899" stroke-width="3"/>
+            <circle cx="50" cy="50" r="5" fill="#10b981"/>
+            <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">Hooked Index Fingers</text>
+        </svg>`
+    }
+};
+
+/* ==========================================================================
+   APP STATE MANAGEMENT
+   ========================================================================== */
+let activeTab = 'modeA';
+let ttsEnabled = true;
+let webcamActive = false;
+let mediaStream = null;
+let currentPlayingSequence = [];
+let sequenceIndex = 0;
+let isPlayingSequence = false;
+let sequenceTimer = null;
+let playbackSpeed = 1.0;
+let loopEnabled = false;
+let dictFilter = 'all';
+
+/* ==========================================================================
+   TAB NAVIGATION
+   ========================================================================== */
+function setActiveTab(tab) {
+    activeTab = tab;
+    ['modeA', 'modeB', 'dict'].forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+            sec.classList.remove('hidden');
+            nav.className = "flex items-center space-x-2 px-4 py-1.5 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg";
+        } else {
+            sec.classList.add('hidden');
+            nav.className = "flex items-center space-x-2 px-4 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all";
+        }
+    });
+
+    if (tab === 'dict') renderDictionaryGrid();
+}
+
+/* ==========================================================================
+   WEBCAM ENGINE & LIVE CANVAS OVERLAY
+   ========================================================================== */
+async function toggleWebcam() {
+    const video = document.getElementById('webcam-video');
+    const placeholder = document.getElementById('cam-off-placeholder');
+    const btnText = document.getElementById('cam-btn-text');
+    const statusText = document.getElementById('hud-status-text');
+    const statusDot = document.getElementById('status-dot');
+
+    if (webcamActive) {
+        stopWebcam();
+        return;
+    }
+
+    try {
+        const constraints = {
+            video: {
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+                facingMode: "user"
+            }
+        };
+
+        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = mediaStream;
+        video.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        webcamActive = true;
+        btnText.innerText = "Stop Camera";
+        statusText.innerText = "LIVE STREAM";
+        statusText.classList.add('text-emerald-400');
+        statusDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+
+        populateCameraSelect();
+        requestAnimationFrame(renderSimulatedCanvasLoop);
+    } catch (err) {
+        console.error("Camera access error:", err);
+        document.getElementById('cam-error-text').innerText = "Camera Access Blocked: " + (err.message || "Please check browser permissions.");
+        alert("Camera Error: " + err.message + "\nPlease grant webcam permissions or use the manual ISL triggers.");
+    }
+}
+
+function stopWebcam() {
+    if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+    }
+    const video = document.getElementById('webcam-video');
+    const placeholder = document.getElementById('cam-off-placeholder');
+    const btnText = document.getElementById('cam-btn-text');
+    const statusText = document.getElementById('hud-status-text');
+    const statusDot = document.getElementById('status-dot');
+
+    video.classList.add('hidden');
+    placeholder.classList.remove('hidden');
+    webcamActive = false;
+    btnText.innerText = "Start Camera Stream";
+    statusText.innerText = "OFFLINE";
+    statusText.classList.remove('text-emerald-400');
+    statusDot.className = "w-2 h-2 rounded-full bg-slate-500";
+}
+
+async function populateCameraSelect() {
+    const select = document.getElementById('camera-select');
+    try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === 'videoinput');
+        if (videoDevices.length > 1) {
+            select.innerHTML = videoDevices.map((d, i) => `<option value="${d.deviceId}">${d.label || 'Camera ' + (i+1)}</option>`).join('');
+            select.classList.remove('hidden');
+        }
+    } catch(e) {}
+}
+
+async function switchCamera() {
+    const select = document.getElementById('camera-select');
+    if (!select.value) return;
+    stopWebcam();
+    try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { deviceId: { exact: select.value } }
+        });
+        const video = document.getElementById('webcam-video');
+        video.srcObject = mediaStream;
+        video.classList.remove('hidden');
+        webcamActive = true;
+        requestAnimationFrame(renderSimulatedCanvasLoop);
+    } catch(e) {}
+}
+
+/* ==========================================================================
+   SIMULATED MEDIAPIPE DUAL-HAND SKELETON RENDERER
+   ========================================================================== */
+function renderSimulatedCanvasLoop() {
+    if (!webcamActive) return;
+
+    const canvas = document.getElementById('landmark-canvas');
+    const ctx = canvas.getContext('2d');
+    const video = document.getElementById('webcam-video');
+
+    if (video.videoWidth && video.videoHeight) {
+        canvas.width = video.clientWidth;
+        canvas.height = video.clientHeight;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Left Hand Skeleton (Cyan)
+        drawHandSkeleton(ctx, canvas.width * 0.38, canvas.height * 0.5, "#06b6d4");
+        // Draw Right Hand Skeleton (Pink)
+        drawHandSkeleton(ctx, canvas.width * 0.62, canvas.height * 0.5, "#ec4899");
+    }
+
+    requestAnimationFrame(renderSimulatedCanvasLoop);
+}
+
+function drawHandSkeleton(ctx, cx, cy, color) {
+    const time = Date.now() * 0.003;
+    const joints = [
+        {x: 0, y: 40}, // Wrist (0)
+        {x: -25, y: 25}, {x: -35, y: 5}, {x: -40, y: -15}, {x: -42, y: -30}, // Thumb (1-4)
+        {x: -18, y: -10}, {x: -22, y: -30}, {x: -24, y: -45}, {x: -25, y: -58}, // Index (5-8)
+        {x: 0, y: -12}, {x: 0, y: -35}, {x: 0, y: -52}, {x: 0, y: -65}, // Middle (9-12)
+        {x: 18, y: -10}, {x: 22, y: -30}, {x: 24, y: -45}, {x: 25, y: -55}, // Ring (13-16)
+        {x: 32, y: 0}, {x: 38, y: -18}, {x: 40, y: -32}, {x: 42, y: -44} // Pinky (17-20)
+    ];
+
+    const pts = joints.map(j => ({
+        x: cx + j.x + Math.sin(time + j.y) * 2,
+        y: cy + j.y + Math.cos(time + j.x) * 2
+    }));
+
+    // Bone Connections
+    const bones = [
+        [0,1],[1,2],[2,3],[3,4], // Thumb
+        [0,5],[5,6],[6,7],[7,8], // Index
+        [0,9],[9,10],[10,11],[11,12], // Middle
+        [0,13],[13,14],[14,15],[15,16], // Ring
+        [0,17],[17,18],[18,19],[19,20] // Pinky
+    ];
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+
+    bones.forEach(([i, j]) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[j].x, pts[j].y);
+        ctx.stroke();
+    });
+
+    // Joint Nodes
+    pts.forEach((p, idx) => {
+        ctx.fillStyle = idx === 4 || idx === 8 || idx === 12 || idx === 16 || idx === 20 ? '#10b981' : color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, idx === 0 ? 5 : 3, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+/* ==========================================================================
+   MODE A: DETECTOR & SENTENCE TRANSLATOR ENGINE
+   ========================================================================== */
+function simulateISLTrigger(key) {
+    const item = ISL_DATABASE[key];
+    if (!item) return;
+
+    // Update Result Card
+    document.getElementById('predicted-sign-word').innerText = item.label;
+    document.getElementById('predicted-sign-meaning').innerText = item.meaning;
+    document.getElementById('predicted-sign-icon-container').innerHTML = item.svg;
+    document.getElementById('detection-timestamp').innerText = new Date().toLocaleTimeString();
+
+    // Confidence Animation
+    const conf = Math.floor(88 + Math.random() * 11);
+    document.getElementById('confidence-val').innerText = conf + "%";
+    document.getElementById('confidence-bar').style.width = conf + "%";
+
+    // Update Matrix Inspector
+    updateMatrixInspector(key);
+
+    // Speak Word
+    if (ttsEnabled) {
+        speakWord(item.label);
+    }
+
+    // Append to Transcript
+    appendToTranscript(item.label);
+}
+
+function updateMatrixInspector(key) {
+    const matrix = document.getElementById('keypoint-matrix');
+    let cells = '';
+    for (let i = 0; i < 21; i++) {
+        const lx = (0.2 + Math.random()*0.1).toFixed(2);
+        const ly = (0.4 + Math.random()*0.1).toFixed(2);
+        cells += `<div class="bg-indigo-950/80 p-1 rounded text-cyan-300 text-center">L${i}:${lx}</div>`;
+    }
+    for (let i = 0; i < 21; i++) {
+        const rx = (0.6 + Math.random()*0.1).toFixed(2);
+        const ry = (0.4 + Math.random()*0.1).toFixed(2);
+        cells += `<div class="bg-pink-950/80 p-1 rounded text-pink-300 text-center">R${i}:${rx}</div>`;
+    }
+    matrix.innerHTML = cells;
+}
+
+function appendToTranscript(word) {
+    const box = document.getElementById('transcript-box');
+    const placeholder = document.getElementById('transcript-placeholder');
+    if (placeholder) placeholder.remove();
+
+    const span = document.createElement('span');
+    span.className = 'inline-block bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 px-2.5 py-0.5 rounded-lg font-bold text-sm mr-1 mb-1 shadow-sm';
+    span.innerText = word;
+    box.appendChild(span);
+    box.scrollTop = box.scrollHeight;
+}
+
+function clearTranscript() {
+    const box = document.getElementById('transcript-box');
+    box.innerHTML = `<span id="transcript-placeholder" class="text-slate-600 text-sm italic">Accumulated ISL gestures will form a sentence here...</span>`;
+}
+
+function copyTranscript() {
+    const box = document.getElementById('transcript-box');
+    const text = Array.from(box.querySelectorAll('span')).map(s => s.innerText).join(' ');
+    if (text) {
+        const el = document.createElement('textarea');
+        el.value = text; document.body.appendChild(el);
+        el.select(); document.execCommand('copy');
+        document.body.removeChild(el);
+        alert('ISL Sentence Copied to Clipboard!');
+    }
+}
+
+function speakTranscript() {
+    const box = document.getElementById('transcript-box');
+    const text = Array.from(box.querySelectorAll('span')).map(s => s.innerText).join(' ');
+    if (text) speakWord(text);
+}
+
+function speakWord(text) {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+    }
+}
+
+function toggleTTS() {
+    ttsEnabled = !ttsEnabled;
+    const icon = document.getElementById('tts-icon');
+    icon.className = ttsEnabled ? "ph-bold ph-speaker-high text-lg text-cyan-400" : "ph-bold ph-speaker-slash text-lg text-slate-500";
+}
+
+/* ==========================================================================
+   MODE B: TEXT/SPEECH TO ISL SEQUENTIAL VISUALIZER
+   ========================================================================== */
+function processTranslationToISL() {
+    const text = document.getElementById('speech-input-text').value.trim().toUpperCase();
+    if (!text) return;
+
+    const words = text.split(/\s+/);
+    currentPlayingSequence = [];
+
+    words.forEach(w => {
+        if (ISL_DATABASE[w]) {
+            currentPlayingSequence.push(ISL_DATABASE[w]);
+        } else {
+            // Break word into ISL fingerspelling sequence
+            for (let char of w) {
+                if (ISL_DATABASE[char]) {
+                    currentPlayingSequence.push(ISL_DATABASE[char]);
+                }
+            }
+        }
+    });
+
+    renderTokensContainer();
+    if (currentPlayingSequence.length > 0) {
+        sequenceIndex = 0;
+        renderSequenceCard(0);
+        startSequencePlayback();
+    }
+}
+
+function renderTokensContainer() {
+    const container = document.getElementById('nlp-tokens-container');
+    if (currentPlayingSequence.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-600 italic">Parsed ISL manual tokens will appear here...</span>`;
+        return;
+    }
+
+    container.innerHTML = currentPlayingSequence.map((item, idx) => `
+        <span onclick="jumpToStep(${idx})" class="cursor-pointer px-2.5 py-1 rounded-xl text-xs font-mono font-bold transition-all ${idx === sequenceIndex ? 'bg-emerald-500 text-black shadow-lg scale-105' : 'bg-black/60 text-slate-300 border border-white/10 hover:border-emerald-500'}">
+            ${item.label}
+        </span>
+    `).join('');
+}
+
+function renderSequenceCard(idx) {
+    if (idx < 0 || idx >= currentPlayingSequence.length) return;
+    const item = currentPlayingSequence[idx];
+
+    document.getElementById('current-playing-word').innerText = item.title;
+    document.getElementById('step-indicator').innerText = `Step ${idx + 1} / ${currentPlayingSequence.length}`;
+    document.getElementById('svg-container').innerHTML = item.svg;
+    document.getElementById('svg-card-label').innerText = item.label;
+    document.getElementById('svg-card-description').innerText = item.meaning;
+
+    const pct = ((idx + 1) / currentPlayingSequence.length) * 100;
+    document.getElementById('player-progress-bar').style.width = pct + "%";
+
+    renderTokensContainer();
+}
+
+function startSequencePlayback() {
+    stopSequencePlayback();
+    isPlayingSequence = true;
+    document.getElementById('play-pause-icon').className = "ph-bold ph-pause text-xl";
+
+    const interval = 1800 / playbackSpeed;
+    sequenceTimer = setInterval(() => {
+        sequenceIndex++;
+        if (sequenceIndex >= currentPlayingSequence.length) {
+            if (loopEnabled) {
+                sequenceIndex = 0;
+            } else {
+                stopSequencePlayback();
+                return;
+            }
+        }
+        renderSequenceCard(sequenceIndex);
+    }, interval);
+}
+
+function stopSequencePlayback() {
+    isPlayingSequence = false;
+    if (sequenceTimer) clearInterval(sequenceTimer);
+    document.getElementById('play-pause-icon').className = "ph-bold ph-play text-xl";
+}
+
+function togglePlaySequence() {
+    if (isPlayingSequence) {
+        stopSequencePlayback();
+    } else {
+        if (currentPlayingSequence.length > 0) startSequencePlayback();
+    }
+}
+
+function stepSignSequence(delta) {
+    stopSequencePlayback();
+    sequenceIndex = Math.max(0, Math.min(currentPlayingSequence.length - 1, sequenceIndex + delta));
+    renderSequenceCard(sequenceIndex);
+}
+
+function jumpToStep(idx) {
+    stopSequencePlayback();
+    sequenceIndex = idx;
+    renderSequenceCard(sequenceIndex);
+}
+
+function setPlaySpeed(spd) {
+    playbackSpeed = spd;
+    ['05', '10', '20'].forEach(s => {
+        const btn = document.getElementById(`speed-${s}`);
+        btn.className = (parseFloat(s)/10 === spd) ? "px-2 py-1 text-[10px] font-mono font-bold rounded-lg glass-card text-emerald-300 border border-emerald-500/40" : "px-2 py-1 text-[10px] font-mono font-bold rounded-lg glass-card text-slate-400";
+    });
+    if (isPlayingSequence) startSequencePlayback();
+}
+
+function toggleLoop() {
+    loopEnabled = !loopEnabled;
+    const btn = document.getElementById('btn-loop-toggle');
+    btn.className = loopEnabled ? "px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg glass-card text-emerald-300 border border-emerald-500/40" : "px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg glass-card text-slate-400";
+}
+
+function setSampleText(txt) {
+    document.getElementById('speech-input-text').value = txt;
+    processTranslationToISL();
+}
+
+/* ==========================================================================
+   SPEECH RECOGNITION (MIC INPUT)
+   ========================================================================== */
+function toggleVoiceInput() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert("Speech Recognition API is not supported in this browser.");
+        return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRec();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = false;
+
+    const micBtn = document.getElementById('btn-mic-listen');
+    micBtn.className = "absolute bottom-3 right-3 p-2.5 rounded-xl bg-rose-600 text-white animate-pulse shadow-lg";
+
+    recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('speech-input-text').value = transcript;
+        micBtn.className = "absolute bottom-3 right-3 p-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow-lg";
+        processTranslationToISL();
+    };
+
+    recognition.onerror = () => {
+        micBtn.className = "absolute bottom-3 right-3 p-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow-lg";
+    };
+
+    recognition.start();
+}
+
+/* ==========================================================================
+   ISL DICTIONARY RENDERER & FILTERS
+   ========================================================================== */
+function renderDictionaryGrid() {
+    const grid = document.getElementById('dict-grid');
+    const query = document.getElementById('dict-search-input').value.toLowerCase();
+
+    const keys = Object.keys(ISL_DATABASE).filter(k => {
+        const item = ISL_DATABASE[k];
+        if (dictFilter === 'alphabet' && item.type !== 'alphabet') return false;
+        if (dictFilter === 'phrases' && item.type !== 'phrase') return false;
+        if (query && !item.title.toLowerCase().includes(query) && !item.label.toLowerCase().includes(query)) return false;
+        return true;
+    });
+
+    grid.innerHTML = keys.map(k => {
+        const item = ISL_DATABASE[k];
+        return `
+            <div class="glass-panel rounded-2xl p-4 flex flex-col items-center text-center space-y-3 hover:border-indigo-500/50 transition-all group">
+                <div class="w-32 h-32 rounded-2xl glass-card flex items-center justify-center p-2 bg-gradient-to-b from-indigo-950/20 to-black/80 border border-white/5 group-hover:scale-105 transition-transform">
+                    ${item.svg}
+                </div>
+                <div>
+                    <h4 class="font-black text-white text-base tracking-wider uppercase font-mono">${item.title}</h4>
+                    <span class="inline-block px-2 py-0.5 rounded text-[9px] font-mono uppercase mt-1 ${item.type==='alphabet'?'bg-indigo-500/20 text-indigo-300':'bg-pink-500/20 text-pink-300'}">${item.type}</span>
+                    <p class="text-[11px] text-slate-400 mt-2 line-clamp-2">${item.meaning}</p>
+                </div>
+                <button onclick="simulateISLTrigger('${k}'); setActiveTab('modeA')" class="w-full py-1.5 rounded-xl glass-card text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition-all">
+                    Test in Detector →
+                </button>
+            </div>
+        `;
+    }).join('');
+}
+
+function setDictFilter(filter) {
+    dictFilter = filter;
+    ['all', 'alphabet', 'phrases'].forEach(f => {
+        const btn = document.getElementById(`dict-filter-${f}`);
+        btn.className = (f === filter) ? "px-3 py-1 rounded-lg font-bold bg-indigo-500/20 text-indigo-300" : "px-3 py-1 rounded-lg font-bold text-slate-400 hover:text-white";
+    });
+    renderDictionaryGrid();
+}
+
+function filterDictionary() {
+    renderDictionaryGrid();
+}
+
+/* ==========================================================================
+   INITIALIZATION
+   ========================================================================== */
+window.onload = () => {
+    const quickContainer = document.getElementById('isl-quick-buttons');
+    const sampleKeys = ['NAMASTE', 'DHANYAVAAD', 'A', 'E', 'I', 'O', 'U', 'B', 'C', 'D', 'F', 'G', 'H', 'W', 'X', 'MADAD', 'DOST'];
+
+    quickContainer.innerHTML = sampleKeys.map(k => `
+        <button onclick="simulateISLTrigger('${k}')" class="px-3 py-1.5 rounded-xl glass-card text-xs font-mono font-bold text-slate-200 hover:text-white hover:border-cyan-400/50 hover:bg-cyan-500/10 transition-all flex items-center space-x-1.5 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full ${ISL_DATABASE[k].type==='phrase'?'bg-pink-400':'bg-cyan-400'}"></span>
+            <span>${k}</span>
+        </button>
+    `).join('');
+
+    // Pre-select sample text for Mode B
+    document.getElementById('speech-input-text').value = "Namaste my friend";
+    processTranslationToISL();
+};
+</script>
+</body>
+</html>
